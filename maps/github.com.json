@@ -1,0 +1,81 @@
+{
+  "site": "github.com",
+  "lastCrawled": "2026-02-20",
+  "flows": [
+    {
+      "name": "search_repos",
+      "description": "Search GitHub repositories by keyword, language, and sort by stars",
+      "states": [
+        {
+          "name": "search_page",
+          "description": "GitHub search page with filters",
+          "url": "https://github.com/search",
+          "actions": [
+            {
+              "name": "navigate_to_search",
+              "type": "navigate",
+              "value": "https://github.com/search?q={{query}}+language%3A{{language}}&type=repositories&s=stars&o=desc"
+            },
+            {
+              "name": "wait_for_results",
+              "type": "wait",
+              "selector": "[data-testid='results-list']"
+            },
+            {
+              "name": "extract_results",
+              "type": "extract",
+              "selector": "[data-testid='results-list']"
+            }
+          ],
+          "data": [
+            { "name": "repo_names", "selector": ".search-title a", "type": "list" },
+            { "name": "descriptions", "selector": ".search-match", "type": "list" },
+            { "name": "stars", "selector": ".repo-stars-counter-star", "type": "list" },
+            { "name": "languages", "selector": "[itemprop='programmingLanguage']", "type": "list" }
+          ],
+          "gotchas": [
+            "GitHub search requires JavaScript for full rendering",
+            "Rate limiting may apply for unauthenticated requests",
+            "Use URL parameters for sorting instead of clicking UI filters",
+            "Results may use different selectors - fallback to .repo-list-item"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "read_readme",
+      "description": "Navigate to a specific repo and read its README",
+      "states": [
+        {
+          "name": "navigate_to_repo",
+          "description": "Go directly to repo page",
+          "actions": [
+            {
+              "name": "navigate",
+              "type": "navigate",
+              "value": "https://github.com/{{owner}}/{{repo}}"
+            }
+          ]
+        },
+        {
+          "name": "repo_page",
+          "description": "Repo page with README",
+          "actions": [
+            {
+              "name": "extract_readme",
+              "type": "extract",
+              "selector": "#readme article"
+            }
+          ],
+          "data": [
+            { "name": "repo_name", "selector": "[itemprop='name'] a", "type": "text" },
+            { "name": "description", "selector": "p.f4", "type": "text" },
+            { "name": "stars", "selector": "#repo-stars-counter-star", "type": "text" },
+            { "name": "readme_content", "selector": "#readme article", "type": "text" },
+            { "name": "languages", "selector": ".BorderGrid-row .Progress + ul li", "type": "list" }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "site": "wikipedia.org",
+  "lastCrawled": "2026-02-20",
+  "flows": [
+    {
+      "name": "search_article",
+      "description": "Search for a Wikipedia article by keyword and navigate to it",
+      "states": [
+        {
+          "name": "search_via_url",
+          "description": "Use Wikipedia's search URL which auto-redirects for exact matches",
+          "actions": [
+            {
+              "name": "navigate_to_search",
+              "type": "navigate",
+              "value": "https://en.wikipedia.org/w/index.php?search={{query}}&title=Special%3ASearch&go=Go"
+            }
+          ],
+          "gotchas": [
+            "The go=Go parameter causes auto-redirect to article for exact matches",
+            "For ambiguous queries, lands on search results page instead"
+          ]
+        },
+        {
+          "name": "article_page",
+          "description": "Wikipedia article page with content (reached via redirect or search result click)",
+          "actions": [
+            {
+              "name": "extract_first_paragraph",
+              "type": "extract",
+              "selector": "#mw-content-text .mw-parser-output > p:not(.mw-empty-elt)"
+            }
+          ],
+          "data": [
+            { "name": "title", "selector": "#firstHeading", "type": "text" },
+            { "name": "first_paragraph", "selector": "#mw-content-text .mw-parser-output > p:not(.mw-empty-elt)", "type": "text" },
+            { "name": "infobox", "selector": ".infobox", "type": "table" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "extract_article_info",
+      "description": "Extract specific information from a Wikipedia article (population, dates, etc.)",
+      "states": [
+        {
+          "name": "navigate_to_article",
+          "description": "Go directly to article URL",
+          "actions": [
+            {
+              "name": "navigate",
+              "type": "navigate",
+              "value": "https://en.wikipedia.org/wiki/{{article}}"
+            }
+          ]
+        },
+        {
+          "name": "article_page",
+          "description": "Article page - extract structured data from infobox and content",
+          "actions": [
+            {
+              "name": "extract_infobox",
+              "type": "extract",
+              "selector": ".infobox"
+            },
+            {
+              "name": "extract_first_paragraph",
+              "type": "extract",
+              "selector": "#mw-content-text .mw-parser-output > p:not(.mw-empty-elt)"
+            }
+          ],
+          "data": [
+            { "name": "title", "selector": "#firstHeading", "type": "text" },
+            { "name": "first_paragraph", "selector": "#mw-content-text .mw-parser-output > p:not(.mw-empty-elt)", "type": "text" },
+            { "name": "infobox", "selector": ".infobox", "type": "table" },
+            { "name": "categories", "selector": "#mw-normal-catlinks ul li", "type": "list" }
+          ]
+        }
+      ]
+    }
+  ]
+}

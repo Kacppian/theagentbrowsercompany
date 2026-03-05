@@ -1,0 +1,113 @@
+{
+  "site": "news.ycombinator.com",
+  "lastCrawled": "2026-02-20",
+  "flows": [
+    {
+      "name": "get_top_posts",
+      "description": "Get the top posts from the Hacker News front page",
+      "states": [
+        {
+          "name": "front_page",
+          "description": "HN front page with ranked submissions",
+          "url": "https://news.ycombinator.com/",
+          "actions": [
+            {
+              "name": "navigate_to_hn",
+              "type": "navigate",
+              "value": "https://news.ycombinator.com/"
+            },
+            {
+              "name": "extract_posts",
+              "type": "extract",
+              "selector": ".athing"
+            }
+          ],
+          "data": [
+            { "name": "titles", "selector": ".athing .titleline > a", "type": "list" },
+            { "name": "scores", "selector": ".score", "type": "list" },
+            { "name": "submitters", "selector": ".hnuser", "type": "list" },
+            { "name": "post_links", "selector": ".athing .titleline > a", "type": "list" },
+            { "name": "comment_counts", "selector": ".subtext a:last-child", "type": "list" }
+          ],
+          "gotchas": [
+            "Scores and subtext are in separate rows from titles",
+            "Each .athing row has a corresponding .subtext sibling row",
+            "Post rank is in .rank element"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "get_post_comments",
+      "description": "Navigate to a specific HN post and extract its comments",
+      "states": [
+        {
+          "name": "front_page",
+          "description": "Start at front page to find the post",
+          "url": "https://news.ycombinator.com/",
+          "actions": [
+            {
+              "name": "navigate_to_hn",
+              "type": "navigate",
+              "value": "https://news.ycombinator.com/"
+            },
+            {
+              "name": "click_comments_link",
+              "type": "click",
+              "selector": ".subtext a:last-child",
+              "transitions": { "success": "comments_page" }
+            }
+          ]
+        },
+        {
+          "name": "comments_page",
+          "description": "Post detail page with comments tree",
+          "actions": [
+            {
+              "name": "extract_comments",
+              "type": "extract",
+              "selector": ".comment-tree"
+            }
+          ],
+          "data": [
+            { "name": "post_title", "selector": ".titleline > a", "type": "text" },
+            { "name": "post_score", "selector": ".score", "type": "text" },
+            { "name": "comments", "selector": ".commtext", "type": "list" },
+            { "name": "comment_authors", "selector": ".comhead .hnuser", "type": "list" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "filter_posts_by_score",
+      "description": "Get front page posts filtered by minimum score/points",
+      "states": [
+        {
+          "name": "front_page",
+          "description": "HN front page - extract all posts then filter by score",
+          "url": "https://news.ycombinator.com/",
+          "actions": [
+            {
+              "name": "navigate_to_hn",
+              "type": "navigate",
+              "value": "https://news.ycombinator.com/"
+            },
+            {
+              "name": "extract_all_posts",
+              "type": "extract",
+              "selector": "#hnmain"
+            }
+          ],
+          "data": [
+            { "name": "titles", "selector": ".athing .titleline > a", "type": "list" },
+            { "name": "scores", "selector": ".score", "type": "list" }
+          ],
+          "gotchas": [
+            "Filter by parsing score text (e.g., '142 points') and comparing to threshold",
+            "Scores and titles are in alternating rows - match by index"
+          ]
+        }
+      ]
+    }
+  ]
+}

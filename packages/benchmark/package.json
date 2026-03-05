@@ -1,0 +1,20 @@
+{
+  "name": "@agentbrowser/benchmark",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "bench:ours": "node dist/run-ours.js",
+    "bench:fair": "node dist/run-fair.js",
+    "bench:compare": "node dist/compare.js"
+  },
+  "dependencies": {
+    "@agentbrowser/registry": "workspace:*",
+    "@agentbrowser/agent": "workspace:*",
+    "@anthropic-ai/sdk": "^0.39.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.0",
+    "@types/node": "^20.10.0"
+  }
+}
